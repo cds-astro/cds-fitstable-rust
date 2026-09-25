@@ -212,7 +212,7 @@ fn convert_to_csv<W: Write>(
         // The difference (an extra copy) with and without the 'hdd' option seems very small.
         // we let the option for extra tests, but we could remove it for simplicity.
         if hdd {
-          // HDD mode: make a copy to be sure to read in sequencial mode.
+          // HDD mode: make a copy to be sure to read in sequential mode.
           // The only difference with the SSD mode is the '.map(Vec::from)' in the chunk reader.
           let (mut senders1, receivers1): (Vec<Sender<_>>, Vec<Receiver<_>>) =
             (0..n_threads).map(|_| bounded(1)).unzip();

@@ -1,7 +1,7 @@
 use std::{fmt::Display, io::Write};
 
 use crate::{
-  error::{new_io_err, new_unsupported_by_visitor, Error},
+  error::{Error, new_io_err, new_unsupported_by_visitor},
   hdu::xtension::bintable::field::{ComplexF32, ComplexF64},
 };
 
@@ -24,6 +24,8 @@ impl RowVisitor for CSVRowVisitor {
   }
 }
 
+// TODO: use itoa and zmij for int and float conversion!!
+
 pub struct CSVVisitor<'a, W: Write> {
   writer: &'a mut W,
   sep: u8,
@@ -34,7 +36,11 @@ impl<'a, W: Write> CSVVisitor<'a, W> {
     Self::new_custom(writer, b',')
   }
   pub fn new_custom(writer: &'a mut W, field_sep: u8) -> Self {
-    Self { writer, sep: b'\n', field_sep }
+    Self {
+      writer,
+      sep: b'\n',
+      field_sep,
+    }
   }
 
   pub fn starts_new_line(&mut self) {

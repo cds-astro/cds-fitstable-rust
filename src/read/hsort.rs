@@ -5,7 +5,7 @@ use std::{
   convert::Infallible,
   convert::TryInto,
   error::Error,
-  fs::{read_dir, File},
+  fs::{File, read_dir},
   io::{BufWriter, Seek, SeekFrom, Write},
   path::PathBuf,
 };
@@ -16,10 +16,10 @@ use memmap2::Advice;
 use memmap2::{Mmap, MmapOptions};
 
 use crate::{
-  common::{keywords::naxis::NAxis2, ValueKwr},
+  common::{ValueKwr, keywords::naxis::NAxis2},
   error::new_custom,
   hdu::{
-    header::{builder::r#impl::bintable::Bintable, HDUHeader},
+    header::{HDUHeader, builder::r#impl::bintable::Bintable},
     xtension::bintable::schema::{RowSchema, Schema},
   },
   read::slice::FitsBytes,
@@ -30,8 +30,8 @@ use cdshealpix::nested::{
   get,
   map::skymap::implicit::ImplicitCountMapU32,
   sort::{
-    hpx_external_sort_stream, hpx_external_sort_with_knowledge, hpx_internal_sort,
-    SimpleExtSortParams,
+    SimpleExtSortParams, hpx_external_sort_stream, hpx_external_sort_with_knowledge,
+    hpx_internal_sort,
   },
 };
 
@@ -274,7 +274,7 @@ pub fn hsort_file(
       (&bintable_hdu.data()[..main_table_byte_size])
         .chunks(row_byte_size)
         .map(|slice| Ok::<_, Infallible>(slice.to_vec())), // Copy here because of serde!!
-      &count_map,
+      count_map,
       hpx29v,
       Some(sort_params),
     )?;
