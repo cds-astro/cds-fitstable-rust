@@ -96,8 +96,13 @@ impl<'a> Bytes<'a> {
         unsafe { std::slice::from_raw_parts(bytes.as_ptr(), index) }
       }
     };
-    // Should we check that every single byte is an ASCII character?
-    unsafe { str::from_utf8_unchecked(bytes) }.trim_end()
+    match str::from_utf8(bytes) {
+      Ok(s) => s.trim_end(),
+      Err(e) => {
+        error!("Non UTF-8 characters found!: {:?}", e);
+        ""
+      }
+    }
   }
 
   pub fn read_n_bytes(&'a self, from: usize, n: usize) -> &'a [u8] {

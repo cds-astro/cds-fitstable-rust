@@ -43,7 +43,7 @@ pub trait ValueKwr: Sized {
   const KEYWORD: &'static [u8; 8];
 
   fn keyword_str() -> &'static str {
-    unsafe { str::from_utf8_unchecked(Self::KEYWORD) }
+    str::from_utf8(Self::KEYWORD).unwrap()
   }
   fn keyword_string() -> String {
     String::from(Self::keyword_str())
@@ -164,7 +164,7 @@ pub trait DynValueKwr: Sized {
 
   fn keyword_string(n: u16) -> String {
     let kw = Self::keyword(n);
-    String::from(unsafe { str::from_utf8_unchecked(kw.as_slice()) })
+    String::from(str::from_utf8(kw.as_slice()).unwrap())
   }
 
   /// # Warning: internally, the keyword is built from `n`.

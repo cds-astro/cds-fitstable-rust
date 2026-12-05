@@ -1,27 +1,26 @@
 use std::{
   convert::TryInto,
   io::{Read, Write},
-  str::from_utf8_unchecked,
 };
 
 use log::trace;
 
 use crate::{
   common::{
+    KW_RANGE, ValueKwr,
     keywords::{simple::Simple, xtension::Xtension},
     read::{FixedFormatRead, KwrFormatRead},
-    ValueKwr, KW_RANGE,
   },
   error::new_unexpected_kw,
-  error::{new_io_err, Error},
+  error::{Error, new_io_err},
   hdu::{
-    header::{builder::HeaderBuilder, HDUHeader, Header},
+    HDUType,
+    header::{HDUHeader, Header, builder::HeaderBuilder},
     primary::header::PrimaryHeader,
     xtension::{
       asciitable::header::AsciiTableHeader, bintable::header::BinTableHeader,
       image::header::ImageHeader, unknown::UnknownXtensionHeader,
     },
-    HDUType,
   },
 };
 
@@ -113,7 +112,7 @@ impl<T: AsRef<[u8]>> RawHeader<T> {
   /// The returned value is in `[0, 36[`.
   fn end_position(chunk2880: &[u8; 2880]) -> Option<usize> {
     for (i, chunk) in chunk2880.chunks(80).enumerate() {
-      trace!("Keyword record: {}", unsafe { from_utf8_unchecked(chunk) });
+      trace!("Keyword record: {}", String::from_utf8_lossy(chunk));
       if chunk.starts_with(b"END     ") {
         return Some(i);
       }

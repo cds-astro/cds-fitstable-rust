@@ -7,7 +7,7 @@ use memmap2::MmapOptions;
 use fitstable::{
   common::keywords::naxis::NAxisn,
   hdu::{
-    header::{builder::r#impl::minimal::Minimalist, HDUHeader},
+    header::{HDUHeader, builder::r#impl::minimal::Minimalist},
     primary::header::PrimaryHeader,
     xtension::{
       asciitable::header::AsciiTableHeader, bintable::header::BinTableHeader,
@@ -118,7 +118,7 @@ fn print_ascisstablehdu_struct(header: AsciiTableHeader) -> Result<(), Box<dyn E
 fn print_unknownhdu_struct(header: UnknownXtensionHeader) -> Result<(), Box<dyn Error>> {
   print_hdu_type(
     format!("UNKNOWN({})", unsafe {
-      str::from_utf8_unchecked(header.xtension.value())
+      String::from_utf8_lossy(header.xtension.value())
     })
     .as_str(),
   );

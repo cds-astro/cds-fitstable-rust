@@ -274,13 +274,9 @@ impl FromStr for TFormValue {
     let r = if il == 0 {
       None
     } else {
-      // Unwrap is ok since we tested for digit.
+      // Should never return None since we tested for digit.
       // The only possible problem comes from a value > u16::MAX_VALUE
-      Some(
-        unsafe { str::from_utf8_unchecked(&bytes[..il]) }
-          .parse::<u16>()
-          .unwrap(),
-      )
+      String::from_utf8_lossy(&bytes[..il]).parse::<u16>().ok()
     };
     let main_dt = bytes[il];
     if main_dt == b'P' || main_dt == b'Q' {
@@ -306,7 +302,7 @@ impl FromStr for TFormValue {
         }
         // Unwrap is ok since we tested for digit.
         // The only possible problem comes from a value > u16::MAX_VALUE
-        let max_len = unsafe { str::from_utf8_unchecked(&bytes[..il]) }
+        let max_len = String::from_utf8_lossy(&bytes[..il])
           .parse::<u16>()
           .unwrap();
         if bytes[il] != b')' {

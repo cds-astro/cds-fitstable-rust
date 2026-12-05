@@ -14,16 +14,11 @@ use votable::{TableElem, VOTable, VoidTableDataContent};
 
 use fitstable::{
   hdu::{
-    header::{
-      HDUHeader,
-      builder::r#impl::{bintable::Bintable},
-    },
-    primary::header::{PrimaryHeaderWithVOTable},
+    header::{HDUHeader, builder::r#impl::bintable::Bintable},
+    primary::header::PrimaryHeaderWithVOTable,
     xtension::{
-      asciitable::header::AsciiTableHeader,
-      bintable::header::{BinTableHeaderWithColInfo},
-      image::header::ImageHeader,
-      unknown::UnknownXtensionHeader,
+      asciitable::header::AsciiTableHeader, bintable::header::BinTableHeaderWithColInfo,
+      image::header::ImageHeader, unknown::UnknownXtensionHeader,
     },
   },
   read::slice::{FitsBytes, HDU},
@@ -72,19 +67,22 @@ impl Info {
           match phd.parse_votable_if_any() {
             Some(Ok(vot)) => {
               if phd.n_bintable_hdu() > 1 {
-                warn!("Supports only FITS-plus files having a single BINTABLE HDU, not {}", phd.n_bintable_hdu());
+                warn!(
+                  "Supports only FITS-plus files having a single BINTABLE HDU, not {}",
+                  phd.n_bintable_hdu()
+                );
               }
               Some(vot)
-            },
+            }
             Some(Err(e)) => {
               error!("Error parsing the VOTable header: {:?}", e);
               error!("Use option '-m' not to see this error message.");
               None
-            },
-            None => None
+            }
+            None => None,
           }
         };
-        for (i, hdu) in  hdu_it {
+        for (i, hdu) in hdu_it {
           hdu
             .map_err(|e| e.into())
             .and_then(|hdu| self.print_hdu_struct(i, hdu, vot.as_ref()))?;
@@ -94,7 +92,12 @@ impl Info {
     Ok(())
   }
 
-  fn print_hdu_struct(&self, i_hdu: usize, hdu: HDU<Bintable>, vot: Option<&VOTable<VoidTableDataContent>>) -> Result<(), Box<dyn Error>> {
+  fn print_hdu_struct(
+    &self,
+    i_hdu: usize,
+    hdu: HDU<Bintable>,
+    vot: Option<&VOTable<VoidTableDataContent>>,
+  ) -> Result<(), Box<dyn Error>> {
     print!("HDU[{}]: ", i_hdu);
     match hdu.parsed_header {
       HDUHeader::Primary(h) => print_primhdu_struct(h, hdu.data, !self.no_vot),
@@ -123,7 +126,12 @@ fn print_imghdu_struct(_header: ImageHeader) -> Result<(), Box<dyn Error>> {
   Ok(())
 }
 
-fn print_bintablehdu_struct(mut header: BinTableHeaderWithColInfo, i_hdu: usize, vot: Option<&VOTable<VoidTableDataContent>>, vot_overwrite: bool) -> Result<(), Box<dyn Error>> {
+fn print_bintablehdu_struct(
+  mut header: BinTableHeaderWithColInfo,
+  i_hdu: usize,
+  vot: Option<&VOTable<VoidTableDataContent>>,
+  vot_overwrite: bool,
+) -> Result<(), Box<dyn Error>> {
   print_hdu_type(
     format!(
       "BINTABLE  n_cols: {}; n_rows : {}",
@@ -141,27 +149,41 @@ fn print_bintablehdu_struct(mut header: BinTableHeaderWithColInfo, i_hdu: usize,
   let mut width_ucd = 3_usize;
   let mut width_desc = 4_usize;
 
-
   // Merge with VOTable elements
   if let Some(vot) = vot {
     if i_hdu == 1 {
       // We are lazy: so far we support only FITS-plus file with a single BINTABLE HDU
       // (single table in the VOTable)
       if let Some(table) = vot.get_first_table() {
-        let vot_fields = table.elems.iter().filter_map(|e| match e {
-          TableElem::Field(field) => Some(field),
-          _ => None
-        }).collect::<Vec<_>>();
+        let vot_fields = table
+          .elems
+          .iter()
+          .filter_map(|e| match e {
+            TableElem::Field(field) => Some(field),
+            _ => None,
+          })
+          .collect::<Vec<_>>();
         if vot_fields.len() == header.n_cols() {
-          for (icol, (f, v)) in header.cols_mut().iter_mut().zip(vot_fields.iter()).enumerate() {
+          for (icol, (f, v)) in header
+            .cols_mut()
+            .iter_mut()
+            .zip(vot_fields.iter())
+            .enumerate()
+          {
             f.merge(icol as u16, v, vot_overwrite);
           }
         } else {
-          warn!("Different number of fields in BINTABLE and in VOTable: {} != {}. No merge performed.", header.n_cols(), vot_fields.len());
+          warn!(
+            "Different number of fields in BINTABLE and in VOTable: {} != {}. No merge performed.",
+            header.n_cols(),
+            vot_fields.len()
+          );
         }
       }
     } else {
-      warn!("So far supports only FITS-plus files having a single BINTABLE HDU after the Primary HDU");
+      warn!(
+        "So far supports only FITS-plus files having a single BINTABLE HDU after the Primary HDU"
+      );
     }
   }
 
@@ -235,9 +257,10 @@ fn print_ascisstablehdu_struct(_header: AsciiTableHeader) -> Result<(), Box<dyn 
 
 fn print_unknownhdu_struct(header: UnknownXtensionHeader) -> Result<(), Box<dyn Error>> {
   print_hdu_type(
-    format!("UNKNOWN({})", unsafe {
-      str::from_utf8_unchecked(header.xtension.value())
-    })
+    format!(
+      "UNKNOWN({})",
+      String::from_utf8_lossy(header.xtension.value())
+    )
     .as_str(),
   );
   Ok(())

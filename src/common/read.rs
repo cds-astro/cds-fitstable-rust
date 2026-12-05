@@ -185,7 +185,10 @@ pub trait KwrFormatRead {
 
 // Utility methods
 pub(crate) const fn bytes2str(bytes: &[u8]) -> &str {
-  unsafe { str::from_utf8_unchecked(bytes) }
+  match str::from_utf8(bytes) {
+    Ok(s) => s,
+    Err(_) => panic!("Non UTF8 characters detected!"),
+  }
 }
 
 /*

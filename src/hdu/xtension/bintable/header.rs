@@ -17,9 +17,9 @@ use crate::{
         bintable::{
           tdim::TDim,
           tdisp::TDispn,
-          tlogt::{TLogTn, LogicalType},
           tform::{TFormValue, TFormn, VariableLenghtArrayDataType},
           theap::THeap,
+          tlogt::{LogicalType, TLogTn},
         },
         tcomm::TComm,
         tdminmax::{TDMax, TDMin},
@@ -113,7 +113,9 @@ impl BinTableColumnHeader {
   pub fn disp(&self) -> Option<&TDispValue> {
     self.tdisp.as_ref().map(|tdisp| tdisp.data_type())
   }
-  pub fn logical_type(&self) -> Option<&LogicalType> { self.tlogt.as_ref().map(|tlogt| tlogt.logical_type()) }
+  pub fn logical_type(&self) -> Option<&LogicalType> {
+    self.tlogt.as_ref().map(|tlogt| tlogt.logical_type())
+  }
   // format (tdips)
 
   /// Returns the VOTable arraysize of this field, given the data type length and TDISP
@@ -685,7 +687,7 @@ impl BinTableColumnHeader {
             None => match self.logical_type() {
               None => Schema::UnsignedByteArray(p),
               Some(LogicalType::UTF8) => Schema::UTF8String(p),
-            }
+            },
             Some(null) => Schema::NullableUnsignedByteArray {
               null: null.col_null_value() as u8,
               p,
@@ -1310,10 +1312,7 @@ impl Header for BinTableHeaderWithColInfo {
     I: Iterator<Item = (usize, &'a [u8; 80])>,
   {
     fn get_n(bytes: &[u8]) -> Option<u16> {
-      unsafe { str::from_utf8_unchecked(bytes) }
-        .trim()
-        .parse::<u16>()
-        .ok()
+      String::from_utf8_lossy(bytes).trim().parse::<u16>().ok()
     }
 
     for (_, kwr) in kw_records_it {
@@ -1347,9 +1346,9 @@ impl Header for BinTableHeaderWithColInfo {
         [b'T', b'L', b'O', b'G', b'T', nbr @ ..] => {
           if let Some(n) = get_n(nbr) {
             self
-                .check_n(n)
-                .and_then(|()| TLogTn::from_value_comment(n, kw_value_comment))
-                .map(|kwo| self.cols[(n - 1) as usize].tlogt.replace(kwo))?;
+              .check_n(n)
+              .and_then(|()| TLogTn::from_value_comment(n, kw_value_comment))
+              .map(|kwo| self.cols[(n - 1) as usize].tlogt.replace(kwo))?;
           }
         }
         [b'T', b'D', b'I', b'S', b'P', nbr @ ..] => {

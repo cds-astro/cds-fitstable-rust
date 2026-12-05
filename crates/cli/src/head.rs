@@ -34,7 +34,10 @@ impl Head {
 fn print_hdu_header(i: usize, hdu: HDU<Minimalist>) -> Result<(), Box<dyn Error>> {
   println!("HDU[{}]:", i);
   for kwr in hdu.raw_header.kw_records_iter() {
-    println!("{}", unsafe { str::from_utf8_unchecked(kwr) });
+    println!(
+      "{}",
+      str::from_utf8(kwr).map_err(|e| format!("Non UTF-8 characters in header: {}", e))?
+    );
   }
   println!();
   Ok(())
