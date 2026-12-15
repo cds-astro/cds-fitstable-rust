@@ -1,11 +1,11 @@
 use log::warn;
 
-#[cfg(feature = "vot")]
-use crate::common::keywords::tables::bintable::{
-  tdisp::TDispValue,
-  tform::{RepeatCountAndExtraChar, VariableLenghtArrayInfo},
-};
 use crate::hdu::xtension::bintable::schema::EmptySchema;
+#[cfg(feature = "vot")]
+use crate::{
+  common::keywords::tables::bintable::tform::{RepeatCountAndExtraChar, VariableLenghtArrayInfo},
+  hdu::xtension::bintable::read::bytes::{to_i8, to_u16, to_u32, to_u64},
+};
 use crate::{
   common::{
     DynValueKwr, ValueKwr,
@@ -16,7 +16,7 @@ use crate::{
       tables::{
         bintable::{
           tdim::TDim,
-          tdisp::TDispn,
+          tdisp::{TDispValue, TDispn},
           tform::{TFormValue, TFormn, VariableLenghtArrayDataType},
           theap::THeap,
           tlogt::{LogicalType, TLogTn},
@@ -38,12 +38,8 @@ use crate::{
   hdu::{
     HDUType,
     header::Header,
-    xtension::bintable::{
-      read::bytes::{to_i8, to_u16, to_u32, to_u64},
-      schema::{
-        ArrayParam, HeapArrayParam, HeapArraySchema, RowSchema, ScaleOffset32, ScaleOffset64,
-        Schema,
-      },
+    xtension::bintable::schema::{
+      ArrayParam, HeapArrayParam, HeapArraySchema, RowSchema, ScaleOffset32, ScaleOffset64, Schema,
     },
   },
 };
@@ -1468,5 +1464,19 @@ impl From<BinTableHeader> for BinTableHeaderWithColInfo {
       theap: None,
       cols,
     }
+  }
+}
+
+#[cfg(test)]
+mod tests {
+  use super::{BinTableColumnHeader, TDispn};
+
+  #[test]
+  fn column_display_format() {
+    let column = BinTableColumnHeader {
+      tdisp: Some(TDispn::new(1, "F8.2".parse().unwrap())),
+      ..Default::default()
+    };
+    assert_eq!(column.disp().unwrap().get_width_and_prec(), (8, Some(2)));
   }
 }
